@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="uk" x-data="gradesApp()" x-init="init()" :data-theme="theme" :lang="tr.htmlLang">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Профіль учня</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body x-cloak>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand" x-text="tr.brand">Журнал оцінок</div>
+      <div class="top-actions" aria-label="Налаштування сайту">
+        <button class="control-button" type="button" @click="toggleTheme()" x-text="themeButtonText">
+          Темна тема
+        </button>
+        <button class="control-button" type="button" @click="toggleLanguage()" x-text="tr.langButton">
+          EN
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <article class="card student-card">
+        <div class="avatar-wrap">
+          <div class="avatar">
+            <img
+              x-show="studentAvatar && !avatarError"
+              :src="studentAvatar"
+              :alt="`${tr.profileBadge}: ${student.name}`"
+              @error="avatarError = true"
+            />
+            <span x-show="!studentAvatar || avatarError" x-text="student.initials">ДП</span>
+          </div>
+        </div>
+
+        <div class="student-info">
+          <div class="eyebrow" x-text="tr.profileBadge">Профіль учня</div>
+          <h1 x-text="student.name">Дмитро Павлов</h1>
+          <p class="student-meta" x-text="student.meta">45 років · 8 клас · New Generation</p>
+        </div>
+      </article>
+
+      <article class="card summary-card">
+        <div class="circle-progress" :style="`--angle: ${averageAngle}deg`">
+          <div class="circle-content">
+            <div class="average-value" x-text="averageTextValue">0.0</div>
+            <div class="average-max" x-text="tr.averageMax">з 12</div>
+          </div>
+        </div>
+        <div class="summary-title" x-text="tr.averageTitle">Середня оцінка</div>
+        <p class="summary-subtitle" x-text="tr.averageText(averagePercent)">По всіх предметах</p>
+      </article>
+    </section>
+
+    <section class="card table-card">
+      <div class="table-header">
+        <div>
+          <h2 x-text="tr.tableTitle">Предмети та річні оцінки</h2>
+          <p x-text="tr.tableSubtitle">Кожен прогресбар показує оцінку за 12-бальною шкалою.</p>
+        </div>
+        <button class="refresh-button" type="button" @click="loadData()" x-text="tr.refresh">
+          Оновити дані
+        </button>
+      </div>
+
+      <div class="state" x-show="stateVisible" :class="{ error: state === 'error' }" x-text="stateMessage"></div>
+
+      <div class="table-scroll">
+        <table aria-label="Таблиця оцінок учня">
+          <thead>
+            <tr>
+              <th x-text="tr.subjectHeader">Предмет</th>
+              <th x-text="tr.gradeHeader">Оцінка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="row in localizedRows" :key="row.subject + '-' + row.grade">
+              <tr>
+                <td>
+                  <div class="subject-name" x-text="row.subject"></div>
+                </td>
+                <td class="grade-cell">
+                  <div class="grade-line">
+                    <div class="progress-track" :aria-label="`${row.subject}: ${row.grade} / ${maxGrade}`">
+                      <div
+                        class="progress-fill"
+                        :style="`width: ${row.percent}%; background: ${getProgressColor(row.grade)}`"
+                      ></div>
+                    </div>
+                    <div class="grade-number" x-text="row.grade"></div>
+                  </div>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="hint">
+      <span x-text="tr.hint"></span>
+      <code>Предмет UA</code>, <code>Предмет EN</code>, <code>Оцінка</code>.
+    </p>
+  </main>
+</body>
+</html>
